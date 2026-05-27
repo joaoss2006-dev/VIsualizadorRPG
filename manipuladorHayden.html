@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Controle RPG</title>
+
+<style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #dcdcdc;
+        }
+
+        .version-control {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            z-index: 15;
+        }
+
+        .version-label {
+            color: #888;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 2px #000;
+        }
+
+        .version-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .version-buttons button {
+            background: rgba(0, 0, 0, 0.7);
+            color: #eee;
+            border: 2px solid #555;
+            padding: 5px 15px;
+            font-family: inherit;
+            font-weight: 900;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .version-buttons button:hover {
+            background: #eee;
+            color: #000;
+            border-color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .version-buttons button:active {
+            transform: translateY(0);
+        }
+
+/* layout geral */
+.main {
+    display: flex;
+}
+
+/* área central (JOGO) */
+.center {
+    width: 400px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* Toggles e Overlays */
+.container-barra {
+    position: relative; /* Necessário para posicionar o "Confidencial" em cima */
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    color: white;
+    display: none; /* Escondido por padrão */
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 12px;
+    letter-spacing: 2px;
+    border-radius: 5px;
+    z-index: 10;
+}
+
+/* Botão Ocultar */
+.btn-ocultar {
+    background: black;
+    color: white;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.btn-ocultar:hover {
+    background: #333;
+}
+
+/* sidebar direita */
+.sidebar {
+    width: 260px;
+    background: #cfcfcf;
+    padding: 20px;
+    border-right: 2px solid #aaa;
+}
+
+/* títulos */
+h2 {
+    text-align: center;
+    margin-top: 25px;
+}
+
+/* linhas de botões */
+.linha {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 10px;
+}
+
+/* inputs */
+input {
+    width: 50px;
+    text-align: center;
+}
+
+/* botões */
+button {
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+/* barras */
+.barra {
+    width: 100%;
+    height: 12px;
+    background: #bbb;
+    border-radius: 5px;
+    margin-top: 10px;
+    overflow: hidden;
+}
+
+.progresso {
+    height: 100%;
+    background: #4caf50;
+    width: 0%;
+}
+
+/* texto */
+.valor {
+    text-align: center;
+    margin-top: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="main">
+
+    <!-- CENTRO -->
+    <div class="center">
+
+        <!-- VIDA -->
+        <h2>Vida</h2>
+        <div class="linha">
+            <button onclick="dano()">Dano</button>
+            <input id="hpInput" type="number">
+            <button onclick="alterar('hp', 1)">Cura</button>
+        </div>
+        <div class="container-barra">
+            <div class="overlay confidencial">CONFIDENCIAL</div>
+            <div class="barra"><div id="hpBar" class="progresso"></div></div>
+            <div id="hpText" class="valor">0/0</div>
+        </div>
+
+        <!-- ESCUDO -->
+        <h2>Escudo</h2>
+        <div class="linha">
+            <button onclick="alterar('shield', 1)">Mais</button>
+            <input id="shieldInput" type="number">
+            <button onclick="alterar('shield', -1)">Menos</button>
+        </div>
+        <div class="container-barra">
+            <div class="overlay confidencial">CONFIDENCIAL</div>
+            <div class="barra"><div id="shieldBar" class="progresso"></div></div>
+            <div id="shieldText" class="valor">0/0</div>
+        </div>
+
+        <!-- MANA -->
+        <h2>Mana</h2>
+        <div class="linha">
+            <button onclick="alterar('mana', 1)">Mais</button>
+            <input id="manaInput" type="number">
+            <button onclick="alterar('mana', -1)">Menos</button>
+        </div>
+        <div class="barra"><div id="manaBar" class="progresso"></div></div>
+        <div id="manaText" class="valor">0/0</div>
+
+        <!-- ESTAMINA -->
+        <h2>Estamina</h2>
+        <div class="linha">
+            <button onclick="alterar('stamina', 1)">Mais</button>
+            <input id="staminaInput" type="number">
+            <button onclick="alterar('stamina', -1)">Menos</button>
+        </div>
+        <div class="barra"><div id="staminaBar" class="progresso"></div></div>
+        <div id="staminaText" class="valor">0/0</div>
+
+        <!-- VITALIDADE -->
+        <h2>Vitalidade</h2>
+        <div class="linha">
+            <button onclick="alterar('vit', 1)">Mais</button>
+            <input id="vitInput" type="number">
+            <button onclick="alterar('vit', -1)">Menos</button>
+        </div>
+        <div class="container-barra">
+            <div class="overlay confidencial">CONFIDENCIAL</div>
+            <div class="barra"><div id="vitBar" class="progresso"></div></div>
+            <div id="vitText" class="valor">0/0</div>
+        </div>
+
+        <h2>Efeitos</h2>
+        <div class="linha">
+            <button style="background: #4caf50; color: white; font-weight: bold;" onclick="aplicarEfeito('buff')">BUFF</button>
+            <button style="background: #f44336; color: white; font-weight: bold;" onclick="aplicarEfeito('debuff')">DEBUFF</button>
+        </div>
+
+        <div class="version-control">
+            <div class="version-label">VERSÕES</div>
+            <div class="version-buttons">
+                <button onclick="Variantes(0)">1</button>
+                <button onclick="Variantes(1)">2</button>
+                <button onclick="Variantes(2)">3</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DIREITA -->
+    <div class="sidebar">
+
+        <button class="btn-ocultar" onclick="toggleOcultar()">OCULTAR</button>
+
+        <h2>Controle Máximo</h2>
+
+        <p>Vida Max</p>
+        <div class="linha">
+            <button onclick="alterar('hpMax', 1)">+</button>
+            <input id="hpMaxInput" type="number">
+            <button onclick="alterar('hpMax', -1)">-</button>
+        </div>
+
+        <p>Escudo Max</p>
+        <div class="linha">
+            <button onclick="alterar('shieldMax', 1)">+</button>
+            <input id="shieldMaxInput" type="number">
+            <button onclick="alterar('shieldMax', -1)">-</button>
+        </div>
+
+        <p>Mana Max</p>
+        <div class="linha">
+            <button onclick="alterar('manaMax', 1)">+</button>
+            <input id="manaMaxInput" type="number">
+            <button onclick="alterar('manaMax', -1)">-</button>
+        </div>
+
+        <p>Estamina Max</p>
+        <div class="linha">
+            <button onclick="alterar('staminaMax', 1)">+</button>
+            <input id="staminaMaxInput" type="number">
+            <button onclick="alterar('staminaMax', -1)">-</button>
+        </div>
+
+        <p>Vitalidade Max</p>
+        <div class="linha">
+            <button onclick="alterar('vitMax', 1)">+</button>
+            <input id="vitMaxInput" type="number">
+            <button onclick="alterar('vitMax', -1)">-</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const player = "hayden";
+const baseURL = "https://compressive-abel-edgingly.ngrok-free.dev";
+
+async function atualizar() {
+    let res = await fetch(baseURL + "/data/" + player);
+    let data = await res.json();
+
+    atualizarBarra("hp", data.hp, data.hpMax);
+    atualizarBarra("shield", data.shield, data.shieldMax);
+    atualizarBarra("mana", data.mana, data.manaMax);
+    atualizarBarra("stamina", data.stamina, data.staminaMax);
+    atualizarBarra("vit", data.vit, data.vitMax);
+}
+
+function atualizarBarra(nome, valor, max) {
+    let porcentagem = (valor / max) * 100;
+    document.getElementById(nome + "Bar").style.width = porcentagem + "%";
+    document.getElementById(nome + "Text").innerText = valor + "/" + max;
+}
+
+async function aplicarEfeito(nomeEfeito){
+    if(nomeEfeito == "buff"){
+        fetch(baseURL + "/set/" + player + "/buff/1");
+    }
+    else{
+        fetch(baseURL + "/set/" + player + "/deBuff/1");
+    }
+}
+
+async function alterar(tipo, direcao, valor = -1) {
+    let input = document.getElementById(tipo + "Input");
+
+    if (valor === -1 && input) {
+        valor = parseInt(input.value);
+        if (isNaN(valor)) valor = 0;
+    }
+
+    let res = await fetch(baseURL + "/data/" + player);
+    let data = await res.json();
+
+    let novo = data[tipo] + (valor * direcao);
+    if (novo < 0) novo = 0;
+
+    await fetch(baseURL + "/set/" + player + "/" + tipo + "/" + novo);
+
+    if (input) input.value = "";
+
+    atualizar();
+}
+
+function toggleOcultar() {
+    const overlays = document.querySelectorAll('.confidencial');
+    overlays.forEach(overlay => {
+        if (overlay.style.display === "flex") {
+            overlay.style.display = "none";
+        } else {
+            overlay.style.display = "flex";
+        }
+    });
+}
+
+async function dano() {
+    let input = document.getElementById("hpInput");
+    let valor = parseInt(input.value);
+    if (isNaN(valor)) valor = 0;
+
+    let res = await fetch(baseURL + "/data/" + player);
+    let data = await res.json();
+
+    let escudo = data.shield;
+    let vida = data.hp;
+
+    if (escudo > 0) {
+        if (escudo > valor) {
+            await alterar("shield", -1, valor);
+            valor = 0;
+        } else {
+            valor -= escudo;
+            await alterar("shield", -1, escudo);
+        }
+    }
+
+    if (vida - valor < 0) {
+        valor -= vida;
+        await alterar("hp", -1, vida);
+        await alterar("vit", -1, valor);
+    } else {
+        await alterar("hp", -1, valor);
+    }
+
+    input.value = "";
+}
+
+async function Variantes(num) {
+    
+    let texto = baseURL + `/set/hayden/vari/${num}`;
+    fetch(texto);
+    
+}
+
+atualizar();
+</script>
+
+</body>
+</html>
